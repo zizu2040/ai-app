@@ -1,5 +1,4 @@
-import { NextResponse } from "next/server";
-import { streamText } from "ai";
+import { streamText, convertToResponse } from "ai";
 import { openai } from "@ai-sdk/openai";
 import { anthropic } from "@ai-sdk/anthropic";
 
@@ -16,13 +15,14 @@ export async function POST(req: Request) {
       ? anthropic("claude-3-5-sonnet-20240620")
       : openai("gpt-4o-mini");
 
-  const { toAIStreamResponse } = await streamText({
+  const stream = await streamText({
     model,
     system,
     prompt,
     maxTokens: 1000,
   });
 
-  return toAIStreamResponse();
+  // استبدلنا toAIStreamResponse بـ convertToResponse (الصيغة الجديدة للـ SDK)
+  return convertToResponse(stream);
 }
 
