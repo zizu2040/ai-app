@@ -1,3 +1,4 @@
+// app/api/generate/route.ts
 import { streamText } from "ai";
 import { openai } from "@ai-sdk/openai";
 import { anthropic } from "@ai-sdk/anthropic";
@@ -19,8 +20,8 @@ export async function POST(req: Request) {
     model,
     system,
     prompt,
-    maxTokens: 1000,
-  });
+    maxTokens: 1000
+  }); // ← انتبه: لا في فاصلة زائدة ولا سطر فيه ; هنا
 
   return result.toAIStreamResponse();
 }
