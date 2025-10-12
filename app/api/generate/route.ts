@@ -1,45 +1,68 @@
 import { streamText } from "ai";
-import { openai } from "@ai-sdk/openai";
 import { anthropic } from "@ai-sdk/anthropic";
 
-export async function POST(req: Request) {
-  const { provider = "anthropic", task = "ui", prompt = "" } = await req.json();
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type",
+};
 
-  const system =
-    task === "ui"
-      ? "You are an expert iOS developer. Return only SwiftUI code with imports and a PreviewProvider."
-      : "You are a helpful assistant. Keep answers short and clear.";
-
-  const model =
-    provider === "anthropic"
-      ? anthropic("claude-3-5-sonnet-20240620")
-      : openai("gpt-4o-mini");
-
-  const result = await streamText({
-    model,
-    system,
-    prompt,
-    maxOutputTokens: 1000,
-  });
-
-  const response = result.toDataStreamResponse();
-
-  // ✅ إضافة CORS headers
-  response.headers.set('Access-Control-Allow-Origin', '*');
-  response.headers.set('Access-Control-Allow-Methods', 'POST, OPTIONS');
-  response.headers.set('Access-Control-Allow-Headers', 'Content-Type');
-
-  return response;
-}
-
-// ✅ Handle OPTIONS request (مهم للـ preflight)
 export async function OPTIONS(req: Request) {
   return new Response(null, {
-    status: 200,
-    headers: {
-      'Access-Control-Allow-Origin': '*',
-      'Access-Control-Allow-Methods': 'POST, OPTIONS',
-      'Access-Control-Allow-Headers': 'Content-Type',
-    },
+    status: 204,
+    headers: corsHeaders
   });
+}
+
+export async function POST(req: Request) {
+  try {
+    const { prompt = "", type = "swiftui" } = await req.json();
+    
+    if (!prompt || prompt.trim().length === 0) {
+      return new Response(
+        JSON.stringify({ error: "Prompt is required" }), 
+        { 
+          status: 400, 
+          headers: { 
+            ...corsHeaders, 
+            "Content-Type": "application/json" 
+          } 
+        }
+      );
+    }
+
+    const systemPrompts = {
+      swiftui: "You are an expert iOS developer. Generate clean SwiftUI code with imports and PreviewProvider. Return ONLY the code.",
+      html: "You are an expert web developer. Generate clean HTML/CSS/JS code. Return ONLY the code.",
+      react: "You are an expert React developer. Generate clean React code. Return ONLY the code."
+    };
+
+    const result = await streamText({
+      model: anthropic("claude-3-5-sonnet-20241022"),
+      system: systemPrompts[type as keyof typeof systemPrompts] || systemPrompts.swiftui,
+      prompt: prompt,
+      maxOutputTokens: 2000,
+    });
+
+    const response = result.toTextStreamResponse();
+    
+    Object.entries(corsHeaders).forEach(([key, value]) => {
+      response.headers.set(key, value);
+    });
+
+    return response;
+
+  } catch (error) {
+    console.error("Error:", error);
+    return new Response(
+      JSON.stringify({ error: "Internal server error" }), 
+      { 
+        status: 500, 
+        headers: { 
+          ...corsHeaders, 
+          "Content-Type": "application/json" 
+        } 
+      }
+    );
+  }
 }
