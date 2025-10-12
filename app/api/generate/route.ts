@@ -1,4 +1,5 @@
-import { streamText, convertToResponse } from "ai";
+import { streamText, convertToResponse } from "ai/rsc";
+
 import { openai } from "@ai-sdk/openai";
 import { anthropic } from "@ai-sdk/anthropic";
 
