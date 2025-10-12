@@ -1,6 +1,6 @@
 import { streamText } from "ai";
-import { openai } from "ai-sdk/openai";
-import { anthropic } from "ai-sdk/anthropic";
+import { openai } from "@ai-sdk/openai";
+import { anthropic } from "@ai-sdk/anthropic";
 
 export async function POST(req: Request) {
   const { provider = "anthropic", task = "ui", prompt = "" } = await req.json();
@@ -19,9 +19,10 @@ export async function POST(req: Request) {
     model,
     system,
     prompt,
-    maxOutputTokens: 1000, // ✅ استبدلنا maxTokens بـ maxOutputTokens
+    maxOutputTokens: 1000
   });
 
   return result.toAIStreamResponse();
 }
+
 
