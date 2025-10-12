@@ -27,10 +27,10 @@ export async function POST(req: Request) {
       model,
       system,
       prompt,
-      maxOutputTokens: 1000,  // ✅ استخدم هذا
+      maxOutputTokens: 1000,
     });
 
-    return result.toDataStreamResponse();
+    return result.toTextStreamResponse(); // ✅ غيّرها لهذي
   } catch (error) {
     console.error("Error in POST handler:", error);
     return new Response(
@@ -39,4 +39,3 @@ export async function POST(req: Request) {
     );
   }
 }
-
